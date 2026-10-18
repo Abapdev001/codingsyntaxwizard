@@ -382,7 +382,7 @@ function Tour({ step, onNext, onSkip }: { step: number; onNext: () => void; onSk
     { t: "2. Paste broken source code", d: "Drop your code into the Original Source Code Input editor on the left." },
     { t: "3. Save to cloud folders", d: "Use Save to Folder to file optimized versions into your own folders." },
   ];
-  const s = steps[step];
+  const s = steps[step] ?? steps[0]!;
   return (
     <>
       <div className="absolute inset-0 z-50 bg-background/70" />
