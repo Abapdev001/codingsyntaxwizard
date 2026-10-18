@@ -8,6 +8,13 @@
       "when": 1792248186141,
       "tag": "0000_migration",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1792335372832,
+      "tag": "0001_folders_and_support",
+      "breakpoints": true
     }
   ]
 }

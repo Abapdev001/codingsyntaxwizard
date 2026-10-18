@@ -44,6 +44,7 @@ export type Database = {
       snippets: {
         Row: {
           created_at: string
+          folder_name: string
           id: string
           language: string
           optimized_code: string
@@ -53,6 +54,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          folder_name?: string
           id?: string
           language: string
           optimized_code?: string
@@ -62,11 +64,36 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          folder_name?: string
           id?: string
           language?: string
           optimized_code?: string
           original_code?: string
           title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      support_messages: {
+        Row: {
+          created_at: string
+          email: string | null
+          id: string
+          message: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          email?: string | null
+          id?: string
+          message: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          id?: string
+          message?: string
           user_id?: string
         }
         Relationships: []

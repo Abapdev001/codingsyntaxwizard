@@ -136,7 +136,10 @@ export async function processCode(mode: WizardMode, language: Language, code: st
   return mode === "fix" ? fix(language, code) : modernize(language, code);
 }
 
-export function trialState(trialEnd: string | null, status: string | null, now = Date.now()) {
+export const FOUNDER_EMAIL = "jamaladeoye075@gmail.com";
+
+export function trialState(trialEnd: string | null, status: string | null, now = Date.now(), email?: string | null) {
+  if (email?.toLowerCase() === FOUNDER_EMAIL || status === "lifetime") return { expired: false, hoursLeft: Infinity };
   if (status === "active") return { expired: false, hoursLeft: Infinity };
   if (!trialEnd) return { expired: false, hoursLeft: 72 };
   const ms = new Date(trialEnd).getTime() - now;
@@ -144,3 +147,19 @@ export function trialState(trialEnd: string | null, status: string | null, now =
 }
 
 export const PAYSTACK_URL = "https://paystack.shop";
+
+export const FOLDERS = ["General", "ABAP Optimizations", "Production Bug Fixes"];
+
+export const ABAP_SAMPLE = `* Paste your source code here. Example (modern ABAP 7.5 with @ host variables):
+SELECT carrid, connid, fldate, price
+  FROM sflight
+  WHERE carrid = @lv_carrid
+    AND fldate >= @lv_date_from
+  INTO TABLE @DATA(lt_flights).
+
+LOOP AT lt_flights ASSIGNING FIELD-SYMBOL(<ls_flight>).
+  DATA(lv_label) = |{ <ls_flight>-carrid }-{ <ls_flight>-connid }|.
+  IF <ls_flight>-price > @lv_max_price
+    APPEND VALUE #( id = lv_label price = <ls_flight>-price ) TO lt_result
+  ENDIF.
+ENDLOOP.`;

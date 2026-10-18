@@ -48,12 +48,12 @@
 
 :root {
   --radius: 0.5rem;
-  --background: oklch(0.22 0.012 285);   /* #1e1e24 */
+  --background: oklch(0.13 0.006 265);   /* #060709 */
   --foreground: oklch(0.92 0.01 285);
-  --panel: oklch(0.19 0.01 285);
-  --editor: oklch(0.17 0.008 285);
+  --panel: oklch(0.18 0.018 275);        /* #0f111a */
+  --editor: oklch(0.15 0.012 270);
   --gutter: oklch(0.45 0.015 285);
-  --card: oklch(0.25 0.013 285);
+  --card: oklch(0.2 0.018 275);
   --card-foreground: oklch(0.92 0.01 285);
   --popover: oklch(0.24 0.013 285);
   --popover-foreground: oklch(0.92 0.01 285);
@@ -112,4 +112,10 @@
 @utility scan-beam {
   background: linear-gradient(180deg, transparent, oklch(0.8 0.2 158 / 0.35), transparent);
   box-shadow: 0 0 30px oklch(0.8 0.2 158 / 0.6);
+}
+
+@utility glass {
+  background-color: oklch(0.18 0.018 275 / 0.72);
+  backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid oklch(1 0 0 / 0.07);
 }
