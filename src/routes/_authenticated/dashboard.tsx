@@ -8,8 +8,9 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import wallpaper from "@/assets/wallpaper.jpg";
 import {
-  ABAP_SAMPLE, FOLDERS, LANGUAGES, PAYSTACK_URL, processCode, trialState, type Language, type WizardMode,
+  ABAP_SAMPLE, FOLDERS, LANGUAGES, PAYSTACK_URL, trialState, type Language, type WizardMode,
 } from "@/lib/code-wizard";
+import { processCodeWithAi } from "@/lib/ai-wizard.functions";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
@@ -118,9 +119,11 @@ function Dashboard() {
     if (!original.trim()) setOriginal(src);
     setBusy(mode);
     try {
-      const r = await processCode(mode, language, src);
+      const r = await processCodeWithAi({ data: { mode, language, code: src } });
       setOptimized(r.code);
       setNotes(r.notes);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "The AI engine failed. Please try again.");
     } finally {
       setBusy(null);
     }
