@@ -2,9 +2,11 @@
 // To hook up a real LLM later, replace the body of `processCode` with a
 // server function call — the signature and result shape can stay the same.
 
-export const LANGUAGES = ["ABAP", "Python", "JavaScript", "TypeScript", "Java", "C++", "SQL"] as const;
+export const BLUEPRINT_MODULES = ["SAP SD Blueprint", "SAP MM Blueprint", "SAP SD-MM Integration"] as const;
+export const LANGUAGES = ["ABAP", "Python", "JavaScript", "TypeScript", "Java", "C++", "SQL", ...BLUEPRINT_MODULES] as const;
 export type Language = (typeof LANGUAGES)[number];
 export type WizardMode = "fix" | "modernize";
+export const isBlueprint = (l: string) => (BLUEPRINT_MODULES as readonly string[]).includes(l);
 
 export interface WizardResult {
   code: string;
