@@ -35,6 +35,7 @@
   --color-neon-foreground: var(--neon-foreground);
   --color-editor: var(--editor);
   --color-panel: var(--panel);
+  --color-cyan: var(--cyan);
   --color-gutter: var(--gutter);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
@@ -48,19 +49,20 @@
 
 :root {
   --radius: 0.5rem;
-  --background: oklch(0.13 0.006 265);   /* #060709 */
+  --background: #080916;
   --foreground: oklch(0.92 0.01 285);
-  --panel: oklch(0.18 0.018 275);        /* #0f111a */
-  --editor: oklch(0.15 0.012 270);
+  --panel: #12162e;
+  --cyan: #00e5ff;
+  --editor: #0c0f22;
   --gutter: oklch(0.45 0.015 285);
-  --card: oklch(0.2 0.018 275);
+  --card: #12162e;
   --card-foreground: oklch(0.92 0.01 285);
   --popover: oklch(0.24 0.013 285);
   --popover-foreground: oklch(0.92 0.01 285);
-  --primary: oklch(0.8 0.2 158);          /* emerald neon */
-  --primary-foreground: oklch(0.18 0.02 160);
-  --neon: oklch(0.68 0.25 305);           /* neon purple */
-  --neon-foreground: oklch(0.98 0.01 305);
+  --primary: #00ff87;
+  --primary-foreground: #04120b;
+  --neon: #ff007f;
+  --neon-foreground: #ffffff;
   --secondary: oklch(0.29 0.014 285);
   --secondary-foreground: oklch(0.92 0.01 285);
   --muted: oklch(0.27 0.012 285);
@@ -69,7 +71,7 @@
   --accent-foreground: oklch(0.95 0.01 285);
   --destructive: oklch(0.65 0.22 25);
   --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(0.32 0.012 285);
+  --border: color-mix(in oklab, #00e5ff 28%, transparent);
   --input: oklch(0.32 0.012 285);
   --ring: oklch(0.8 0.2 158);
   --sidebar: oklch(0.19 0.01 285);
@@ -80,8 +82,9 @@
   --sidebar-accent-foreground: oklch(0.95 0.01 285);
   --sidebar-border: oklch(0.3 0.012 285);
   --sidebar-ring: oklch(0.8 0.2 158);
-  --glow-primary: 0 0 24px oklch(0.8 0.2 158 / 0.45);
-  --glow-neon: 0 0 24px oklch(0.68 0.25 305 / 0.5);
+  --glow-primary: 0 0 24px color-mix(in oklab, #00ff87 50%, transparent);
+  --glow-cyan: 0 0 18px color-mix(in oklab, #00e5ff 35%, transparent);
+  --glow-neon: 0 0 24px color-mix(in oklab, #ff007f 55%, transparent);
 }
 
 @layer base {
@@ -115,7 +118,16 @@
 }
 
 @utility glass {
-  background-color: oklch(0.18 0.018 275 / 0.72);
+  background-color: color-mix(in oklab, #12162e 72%, transparent);
   backdrop-filter: blur(18px) saturate(140%);
-  border: 1px solid oklch(1 0 0 / 0.07);
+  border: 1px solid color-mix(in oklab, #00e5ff 35%, transparent);
+  box-shadow: 0 0 22px color-mix(in oklab, #00e5ff 12%, transparent);
+}
+
+@utility glow-cyan { box-shadow: var(--glow-cyan); }
+@utility bg-cosmic {
+  background:
+    radial-gradient(60% 50% at 15% 0%, color-mix(in oklab, #00e5ff 14%, transparent), transparent),
+    radial-gradient(50% 45% at 90% 100%, color-mix(in oklab, #ff007f 14%, transparent), transparent),
+    #080916;
 }

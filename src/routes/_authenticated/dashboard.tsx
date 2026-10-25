@@ -2,15 +2,15 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Wand2, Bug, Sparkles, FolderPlus, Search, PanelLeftClose, PanelLeftOpen, LogOut, Lock, Check,
-  FileCode2, Folder, ChevronDown, ChevronRight, Crown, LifeBuoy, X, Send,
+  FileCode2, Folder, ChevronDown, ChevronRight, Crown, LifeBuoy, X, Send, Eraser,
 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import wallpaper from "@/assets/wallpaper.jpg";
+import { BlueprintView } from "@/components/BlueprintView";
 import {
-  ABAP_SAMPLE, FOLDERS, LANGUAGES, PAYSTACK_URL, trialState, type Language, type WizardMode,
+  ABAP_SAMPLE, FOLDERS, LANGUAGES, isBlueprint, PAYSTACK_URL, trialState, type Language, type WizardMode,
 } from "@/lib/code-wizard";
-import { processCodeWithAi } from "@/lib/ai-wizard.functions";
+import { processCodeWithAi, type BlueprintResult } from "@/lib/ai-wizard.functions";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
@@ -39,7 +39,7 @@ function openPaystack() {
 function speakGreeting() {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
   const say = () => {
-    const u = new SpeechSynthesisUtterance("Welcome back, developer. Let's optimize some code.");
+    const u = new SpeechSynthesisUtterance("Welcome back, developer. What can I help you with today?");
     const voices = window.speechSynthesis.getVoices();
     const male = voices.find((v) => /en/i.test(v.lang) && /(male|daniel|david|alex|fred|guy|george|james|google uk english male)/i.test(v.name))
       ?? voices.find((v) => /en/i.test(v.lang));
@@ -61,6 +61,8 @@ function Dashboard() {
   const [original, setOriginal] = useState("");
   const [optimized, setOptimized] = useState("");
   const [notes, setNotes] = useState<string[]>([]);
+  const [directives, setDirectives] = useState("");
+  const [blueprint, setBlueprint] = useState<BlueprintResult | null>(null);
   const [busy, setBusy] = useState<WizardMode | null>(null);
   const [snippets, setSnippets] = useState<Snippet[]>([]);
   const [query, setQuery] = useState("");
@@ -111,22 +113,28 @@ function Dashboard() {
   }, [snippets, query]);
 
   async function run(mode: WizardMode) {
-    const src = original.trim() ? original : ABAP_SAMPLE;
-    if (!original.trim() && language !== "ABAP") {
-      toast.error("Paste some code first.");
-      return;
+    const bp = isBlueprint(language);
+    let src = original;
+    if (!src.trim() && !directives.trim() && !bp) {
+      if (language !== "ABAP") { toast.error("Paste some code or write a directive first."); return; }
+      src = ABAP_SAMPLE; setOriginal(src);
     }
-    if (!original.trim()) setOriginal(src);
     setBusy(mode);
     try {
-      const r = await processCodeWithAi({ data: { mode, language, code: src } });
-      setOptimized(r.code);
+      const r = await processCodeWithAi({ data: { mode, language, code: src, directives } });
+      if (r.blueprint) { setBlueprint(r.blueprint); setOptimized(r.blueprint.mermaid); }
+      else setOptimized(r.code);
       setNotes(r.notes);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "The AI engine failed. Please try again.");
     } finally {
       setBusy(null);
     }
+  }
+
+  function clearWorkspace() {
+    setOriginal(""); setDirectives(""); setOptimized(""); setNotes([]); setBlueprint(null);
+    speakGreeting();
   }
 
   async function save(title: string, folder: string) {
@@ -148,6 +156,7 @@ function Dashboard() {
     setOriginal(s.original_code);
     setOptimized(s.optimized_code);
     setNotes([]);
+    setBlueprint(null);
   }
 
   async function signOut() {
@@ -159,7 +168,7 @@ function Dashboard() {
 
   return (
     <div className="relative flex h-screen flex-col overflow-hidden bg-background">
-      <img src={wallpaper} alt="" width={1920} height={1088} className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-90" />
+      <div className="pointer-events-none absolute inset-0 bg-cosmic" />
 
       <div className="relative z-10 flex h-full flex-col">
         {isTrialing && !trial.expired && (
@@ -239,10 +248,17 @@ function Dashboard() {
             <div className="grid min-h-[440px] flex-1 gap-4 lg:grid-cols-2">
               <div className={`flex min-h-[440px] flex-col ${hl(1)}`}>
                 <EditorPane title="Original Source Code Input" value={original} onChange={setOriginal}
-                  placeholder={language === "ABAP" ? ABAP_SAMPLE : `// Paste your ${language} code here`} />
+                  placeholder={language === "ABAP" ? ABAP_SAMPLE : `// Paste your ${language} code or notes here`}
+                  action={<button onClick={clearWorkspace} className="inline-flex items-center gap-1.5 rounded border border-neon/60 px-2.5 py-1 font-semibold text-neon hover:bg-neon hover:text-neon-foreground"><Eraser className="h-3.5 w-3.5" /> Clear Workspace</button>} />
+                <label className="mt-3 block font-mono text-xs text-muted-foreground" htmlFor="directives">Custom AI Directives / Prompts (Optional)</label>
+                <textarea id="directives" value={directives} onChange={(e) => setDirectives(e.target.value)} rows={3} maxLength={4000}
+                  placeholder="e.g., 'Write a custom ABAP report to fetch sales data' or 'Focus strictly on standard SAP SD field mappings without custom enhancements'."
+                  className="glass mt-1.5 w-full resize-y rounded-lg px-3 py-2 text-sm outline-none placeholder:text-gutter focus:glow-cyan" />
               </div>
               <div className="relative flex min-h-[440px] flex-col">
-                <EditorPane title="Optimized Output Sandbox" value={optimized} onChange={setOptimized} placeholder="// Optimized code appears here" accent />
+                {isBlueprint(language)
+                  ? <BlueprintView data={blueprint} />
+                  : <EditorPane title="Optimized Output Sandbox" value={optimized} onChange={setOptimized} placeholder="// Optimized code appears here" accent />}
                 {busy && (
                   <div className="pointer-events-none absolute inset-0 top-9 overflow-hidden rounded-b-lg">
                     <div className="absolute inset-x-0 top-0 h-[10%] scan-beam animate-scan" />
@@ -291,14 +307,14 @@ function Dashboard() {
   );
 }
 
-function EditorPane({ title, value, onChange, placeholder, accent }: {
-  title: string; value: string; onChange: (v: string) => void; placeholder: string; accent?: boolean;
+function EditorPane({ title, value, onChange, placeholder, accent, action }: {
+  title: string; value: string; onChange: (v: string) => void; placeholder: string; accent?: boolean; action?: React.ReactNode;
 }) {
   const lines = Math.max(value.split("\n").length, placeholder.split("\n").length, 20);
   return (
     <div className="glass flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg">
-      <div className="flex h-9 items-center gap-2 border-b border-border/60 px-3 font-mono text-xs text-muted-foreground">
-        <span className={`h-2 w-2 rounded-full ${accent ? "bg-neon" : "bg-primary"}`} /> {title}
+      <div className="flex h-10 items-center gap-2 border-b border-border/60 px-3 font-mono text-xs text-muted-foreground">
+        <span className={`h-2 w-2 rounded-full ${accent ? "bg-neon" : "bg-primary"}`} /> <span className="flex-1">{title}</span>{action}
       </div>
       <div className="flex min-h-0 flex-1 overflow-auto bg-editor/60">
         <div className="select-none py-3 pl-3 pr-2 text-right font-mono text-xs leading-6 text-gutter">
