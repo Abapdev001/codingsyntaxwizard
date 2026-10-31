@@ -22,6 +22,7 @@ export type Database = {
           signup_at: string
           status: string
           trial_end_date: string
+          trial_expires_at: string | null
         }
         Insert: {
           created_at?: string
@@ -30,6 +31,7 @@ export type Database = {
           signup_at?: string
           status?: string
           trial_end_date?: string
+          trial_expires_at?: string | null
         }
         Update: {
           created_at?: string
@@ -38,6 +40,7 @@ export type Database = {
           signup_at?: string
           status?: string
           trial_end_date?: string
+          trial_expires_at?: string | null
         }
         Relationships: []
       }
@@ -70,6 +73,99 @@ export type Database = {
           optimized_code?: string
           original_code?: string
           title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      studio_ai_state: {
+        Row: {
+          created_at: string
+          id: string
+          reason: string
+          status: number
+        }
+        Insert: {
+          created_at?: string
+          id: string
+          reason: string
+          status: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          reason?: string
+          status?: number
+        }
+        Relationships: []
+      }
+      studio_bridge_tokens: {
+        Row: {
+          created_at: string
+          id: string
+          revoked_at: string | null
+          token_hash: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          revoked_at?: string | null
+          token_hash: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          revoked_at?: string | null
+          token_hash?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      studio_preview_runs: {
+        Row: {
+          created_at: string
+          visitor_id: string
+        }
+        Insert: {
+          created_at?: string
+          visitor_id: string
+        }
+        Update: {
+          created_at?: string
+          visitor_id?: string
+        }
+        Relationships: []
+      }
+      studio_threads: {
+        Row: {
+          asset: Json | null
+          created_at: string
+          id: string
+          language: string
+          messages: Json
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          asset?: Json | null
+          created_at?: string
+          id?: string
+          language?: string
+          messages?: Json
+          title?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          asset?: Json | null
+          created_at?: string
+          id?: string
+          language?: string
+          messages?: Json
+          title?: string
+          updated_at?: string
           user_id?: string
         }
         Relationships: []
