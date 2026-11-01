@@ -4,7 +4,7 @@ import { createOpenAI } from "@ai-sdk/openai";
 import { Output, streamText } from "ai";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-const BLUEPRINTS = ["SAP SD Blueprint", "SAP MM Blueprint", "SAP SD-MM Integration"];
+const BLUEPRINTS = ["SAP SD Blueprint & BPD", "SAP MM Blueprint & BPD", "SAP SD-MM Integration Document"];
 
 const inputSchema = z.object({
   mode: z.enum(["fix", "modernize"]),
@@ -93,6 +93,10 @@ export const processCodeWithAi = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => inputSchema.parse(data))
   .handler(async ({ data, context }) => {
+    const { assertAccess } = await import('./studio/service.server');
+    const identity = await context.supabase.auth.getUser();
+    if (identity.error || !identity.data.user) throw new Error('Sign in again.');
+    await assertAccess(context.supabase, identity.data.user);
     const blueprint = BLUEPRINTS.includes(data.language);
     if (!data.code.trim() && !data.directives.trim() && !blueprint) {
       throw new Error("Paste some code or write a directive first.");
@@ -125,7 +129,7 @@ export const processCodeWithAi = createServerFn({ method: "POST" })
         const result = streamText({
           model: openai.responses("openai/gpt-6-astra"),
           output: Output.object({ schema: blueprintSchema }),
-          system: BLUEPRINT_PROMPT, prompt, maxRetries: 0, providerOptions,
+          instructions: BLUEPRINT_PROMPT, prompt, maxRetries: 0, providerOptions,
         });
         const output = await result.output;
         if (!output?.mermaid?.trim()) throw new Error("empty");
@@ -134,7 +138,7 @@ export const processCodeWithAi = createServerFn({ method: "POST" })
       const result = streamText({
         model: openai.responses("openai/gpt-6-astra"),
         output: Output.object({ schema: resultSchema }),
-        system: CODE_PROMPT, prompt, maxRetries: 0, providerOptions,
+        instructions: CODE_PROMPT, prompt, maxRetries: 0, providerOptions,
       });
       const output = await result.output;
       if (!output?.code?.trim()) throw new Error("empty");

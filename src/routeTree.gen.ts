@@ -13,6 +13,9 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as ApiPublicStudioBridgeRouteImport } from './routes/api/public/studio-bridge'
+import { Route as ApiPublicStudioChatRouteImport } from './routes/api/public/studio-chat'
+import { Route as ApiPublicStudioPreviewRouteImport } from './routes/api/public/studio-preview'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -33,16 +36,37 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiPublicStudioBridgeRoute = ApiPublicStudioBridgeRouteImport.update({
+  id: '/api/public/studio-bridge',
+  path: '/api/public/studio-bridge',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicStudioChatRoute = ApiPublicStudioChatRouteImport.update({
+  id: '/api/public/studio-chat',
+  path: '/api/public/studio-chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicStudioPreviewRoute = ApiPublicStudioPreviewRouteImport.update({
+  id: '/api/public/studio-preview',
+  path: '/api/public/studio-preview',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/api/public/studio-bridge': typeof ApiPublicStudioBridgeRoute
+  '/api/public/studio-chat': typeof ApiPublicStudioChatRoute
+  '/api/public/studio-preview': typeof ApiPublicStudioPreviewRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/api/public/studio-bridge': typeof ApiPublicStudioBridgeRoute
+  '/api/public/studio-chat': typeof ApiPublicStudioChatRoute
+  '/api/public/studio-preview': typeof ApiPublicStudioPreviewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -50,20 +74,45 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/api/public/studio-bridge': typeof ApiPublicStudioBridgeRoute
+  '/api/public/studio-chat': typeof ApiPublicStudioChatRoute
+  '/api/public/studio-preview': typeof ApiPublicStudioPreviewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/dashboard'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/dashboard'
+    | '/api/public/studio-bridge'
+    | '/api/public/studio-chat'
+    | '/api/public/studio-preview'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/dashboard'
+  to:
+    | '/'
+    | '/auth'
+    | '/dashboard'
+    | '/api/public/studio-bridge'
+    | '/api/public/studio-chat'
+    | '/api/public/studio-preview'
   id:
-    '__root__' | '/' | '/_authenticated' | '/auth' | '/_authenticated/dashboard'
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/auth'
+    | '/_authenticated/dashboard'
+    | '/api/public/studio-bridge'
+    | '/api/public/studio-chat'
+    | '/api/public/studio-preview'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  ApiPublicStudioBridgeRoute: typeof ApiPublicStudioBridgeRoute
+  ApiPublicStudioChatRoute: typeof ApiPublicStudioChatRoute
+  ApiPublicStudioPreviewRoute: typeof ApiPublicStudioPreviewRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -96,6 +145,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/studio-bridge': {
+      id: '/api/public/studio-bridge'
+      path: '/api/public/studio-bridge'
+      fullPath: '/api/public/studio-bridge'
+      preLoaderRoute: typeof ApiPublicStudioBridgeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/studio-chat': {
+      id: '/api/public/studio-chat'
+      path: '/api/public/studio-chat'
+      fullPath: '/api/public/studio-chat'
+      preLoaderRoute: typeof ApiPublicStudioChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/studio-preview': {
+      id: '/api/public/studio-preview'
+      path: '/api/public/studio-preview'
+      fullPath: '/api/public/studio-preview'
+      preLoaderRoute: typeof ApiPublicStudioPreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -114,6 +184,9 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  ApiPublicStudioBridgeRoute: ApiPublicStudioBridgeRoute,
+  ApiPublicStudioChatRoute: ApiPublicStudioChatRoute,
+  ApiPublicStudioPreviewRoute: ApiPublicStudioPreviewRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
