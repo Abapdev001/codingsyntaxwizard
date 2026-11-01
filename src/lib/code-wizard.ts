@@ -2,8 +2,8 @@
 // To hook up a real LLM later, replace the body of `processCode` with a
 // server function call — the signature and result shape can stay the same.
 
-export const BLUEPRINT_MODULES = ["SAP SD Blueprint", "SAP MM Blueprint", "SAP SD-MM Integration"] as const;
-export const LANGUAGES = ["ABAP", "Python", "JavaScript", "TypeScript", "Java", "C++", "SQL", ...BLUEPRINT_MODULES] as const;
+export const BLUEPRINT_MODULES = ["SAP SD Blueprint & BPD", "SAP MM Blueprint & BPD", "SAP SD-MM Integration Document"] as const;
+export const LANGUAGES = ["ABAP", "HTML", "Python", "JavaScript", "TypeScript", "Java", "C++", "SQL", ...BLUEPRINT_MODULES] as const;
 export type Language = (typeof LANGUAGES)[number];
 export type WizardMode = "fix" | "modernize";
 export const isBlueprint = (l: string) => (BLUEPRINT_MODULES as readonly string[]).includes(l);
@@ -141,14 +141,14 @@ export async function processCode(mode: WizardMode, language: Language, code: st
 export const FOUNDER_EMAIL = "jamaladeoye075@gmail.com";
 
 export function trialState(trialEnd: string | null, status: string | null, now = Date.now(), email?: string | null) {
-  if (email?.toLowerCase() === FOUNDER_EMAIL || status === "lifetime") return { expired: false, hoursLeft: Infinity };
+  if ([FOUNDER_EMAIL, "jamiu2009@gmail.com"].includes(email?.toLowerCase() ?? "") || status === "lifetime") return { expired: false, hoursLeft: Infinity };
   if (status === "active") return { expired: false, hoursLeft: Infinity };
-  if (!trialEnd) return { expired: false, hoursLeft: 72 };
+  if (!trialEnd) return { expired: false, hoursLeft: 336 };
   const ms = new Date(trialEnd).getTime() - now;
   return { expired: ms <= 0, hoursLeft: Math.max(0, Math.ceil(ms / 3_600_000)) };
 }
 
-export const PAYSTACK_URL = "https://paystack.shop";
+export const PAYSTACK_URL = "https://paystack.shop/pay/o2ddnrbtsx";
 
 export const FOLDERS = ["General", "ABAP Optimizations", "Production Bug Fixes"];
 
