@@ -1,19 +1,19 @@
 import { useEffect, useId, useState } from "react";
 import type { BlueprintResult } from "@/lib/ai-wizard.functions";
+import { Button } from '@/components/ui/button';
 
 export function BlueprintView({ data }: { data: BlueprintResult | null }) {
   const [tab, setTab] = useState<"flow" | "bpd">("flow");
   return (
     <div className="glass flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg">
-      <div className="flex h-10 items-center gap-1 border-b border-border/60 px-2 font-mono text-xs">
+      <div className="flex min-h-10 flex-wrap items-center gap-1 border-b border-border/60 px-2 py-1 font-mono text-xs">
         {([["flow", "Flowchart Layout View"], ["bpd", "Business Process Document"]] as const).map(([k, l]) => (
-          <button key={k} onClick={() => setTab(k)}
-            className={`rounded px-3 py-1.5 ${tab === k ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>{l}</button>
+          <Button key={k} size="sm" variant={tab === k ? 'default' : 'ghost'} onClick={() => setTab(k)} className="h-auto whitespace-normal text-xs">{l}</Button>
         ))}
       </div>
       <div className="min-h-0 flex-1 overflow-auto bg-editor/60 p-4">
         {!data ? (
-          <p className="font-mono text-sm text-gutter">// Add optional notes or directives, then press Fix or Modernize to generate the blueprint.</p>
+          <div className="flex min-h-72 items-center justify-center text-sm text-muted-foreground">SAP Blueprint & Business Process Document</div>
         ) : tab === "flow" ? <Flowchart code={data.mermaid} /> : <Bpd data={data} />}
       </div>
     </div>
