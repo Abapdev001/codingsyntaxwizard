@@ -12,7 +12,9 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedStudioThreadIdRouteImport } from './routes/_authenticated/studio.$threadId'
 import { Route as ApiPublicStudioBridgeRouteImport } from './routes/api/public/studio-bridge'
 import { Route as ApiPublicStudioChatRouteImport } from './routes/api/public/studio-chat'
 import { Route as ApiPublicStudioPreviewRouteImport } from './routes/api/public/studio-preview'
@@ -31,11 +33,22 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedStudioThreadIdRoute =
+  AuthenticatedStudioThreadIdRouteImport.update({
+    id: '/studio/$threadId',
+    path: '/studio/$threadId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const ApiPublicStudioBridgeRoute = ApiPublicStudioBridgeRouteImport.update({
   id: '/api/public/studio-bridge',
   path: '/api/public/studio-bridge',
@@ -55,7 +68,9 @@ const ApiPublicStudioPreviewRoute = ApiPublicStudioPreviewRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/privacy': typeof PrivacyRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/studio/$threadId': typeof AuthenticatedStudioThreadIdRoute
   '/api/public/studio-bridge': typeof ApiPublicStudioBridgeRoute
   '/api/public/studio-chat': typeof ApiPublicStudioChatRoute
   '/api/public/studio-preview': typeof ApiPublicStudioPreviewRoute
@@ -63,7 +78,9 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/privacy': typeof PrivacyRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/studio/$threadId': typeof AuthenticatedStudioThreadIdRoute
   '/api/public/studio-bridge': typeof ApiPublicStudioBridgeRoute
   '/api/public/studio-chat': typeof ApiPublicStudioChatRoute
   '/api/public/studio-preview': typeof ApiPublicStudioPreviewRoute
@@ -73,7 +90,9 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/privacy': typeof PrivacyRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/studio/$threadId': typeof AuthenticatedStudioThreadIdRoute
   '/api/public/studio-bridge': typeof ApiPublicStudioBridgeRoute
   '/api/public/studio-chat': typeof ApiPublicStudioChatRoute
   '/api/public/studio-preview': typeof ApiPublicStudioPreviewRoute
@@ -83,7 +102,9 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/privacy'
     | '/dashboard'
+    | '/studio/$threadId'
     | '/api/public/studio-bridge'
     | '/api/public/studio-chat'
     | '/api/public/studio-preview'
@@ -91,7 +112,9 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/privacy'
     | '/dashboard'
+    | '/studio/$threadId'
     | '/api/public/studio-bridge'
     | '/api/public/studio-chat'
     | '/api/public/studio-preview'
@@ -100,7 +123,9 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/privacy'
     | '/_authenticated/dashboard'
+    | '/_authenticated/studio/$threadId'
     | '/api/public/studio-bridge'
     | '/api/public/studio-chat'
     | '/api/public/studio-preview'
@@ -110,6 +135,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  PrivacyRoute: typeof PrivacyRoute
   ApiPublicStudioBridgeRoute: typeof ApiPublicStudioBridgeRoute
   ApiPublicStudioChatRoute: typeof ApiPublicStudioChatRoute
   ApiPublicStudioPreviewRoute: typeof ApiPublicStudioPreviewRoute
@@ -138,11 +164,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/dashboard': {
       id: '/_authenticated/dashboard'
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/studio/$threadId': {
+      id: '/_authenticated/studio/$threadId'
+      path: '/studio/$threadId'
+      fullPath: '/studio/$threadId'
+      preLoaderRoute: typeof AuthenticatedStudioThreadIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/api/public/studio-bridge': {
@@ -171,10 +211,12 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedStudioThreadIdRoute: typeof AuthenticatedStudioThreadIdRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedStudioThreadIdRoute: AuthenticatedStudioThreadIdRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
@@ -184,6 +226,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  PrivacyRoute: PrivacyRoute,
   ApiPublicStudioBridgeRoute: ApiPublicStudioBridgeRoute,
   ApiPublicStudioChatRoute: ApiPublicStudioChatRoute,
   ApiPublicStudioPreviewRoute: ApiPublicStudioPreviewRoute,
