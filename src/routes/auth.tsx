@@ -9,9 +9,9 @@ export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
       { title: "Sign in — Coding Syntax Wizard" },
-      { name: "description", content: "Sign in or start your 3-day free trial of Coding Syntax Wizard." },
+      { name: "description", content: "Sign in or start your 14-day free trial of Coding Syntax Wizard." },
       { property: "og:title", content: "Sign in — Coding Syntax Wizard" },
-      { property: "og:description", content: "Start your 3-day free trial." },
+      { property: "og:description", content: "Start your 14-day free trial." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -42,7 +42,7 @@ function AuthPage() {
     try {
       if (mode === "up") {
         const { data, error } = await supabase.auth.signUp({
-          email, password, options: { emailRedirectTo: `${window.location.origin}/dashboard` },
+          email, password, options: { emailRedirectTo: `${window.location.origin}/auth` },
         });
         if (error) throw error;
         if (!data.session) toast.success("Check your email to confirm your account.");
@@ -69,7 +69,7 @@ function AuthPage() {
           <Wand2 className="h-5 w-5 text-primary" /> syntax<span className="text-neon">.wizard</span>
         </div>
         <h1 className="mt-6 text-2xl font-bold">{mode === "up" ? "Start your free trial" : "Welcome back"}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{mode === "up" ? "3 days, full access." : "Sign in to your dashboard."}</p>
+        <p className="mt-1 text-sm text-muted-foreground">{mode === "up" ? "14 days, full access." : "Sign in to your dashboard."}</p>
         <button onClick={google} className="mt-6 w-full rounded-md border border-border bg-card py-2.5 text-sm font-medium hover:bg-accent">
           Continue with Google
         </button>
