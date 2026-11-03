@@ -37,5 +37,5 @@ export const Route = createFileRoute('/api/public/studio-chat')({ server: { hand
     const failure = call.getUpstreamError(); if (failure) { void response.body?.cancel(); throw failure; }
     const { withLovableAiGatewayRunIdHeader } = await import('@/lib/studio/run-id.server.ts');
     return withLovableAiGatewayRunIdHeader(response, call.gateway, { 'Cache-Control': 'no-store' });
-  } catch (error) { return errorResponse(error); }
+  } catch (error) { console.error('[studio-chat]', error instanceof Error ? error.name + ': ' + error.message : 'Unknown failure'); return errorResponse(error); }
 } } } });
