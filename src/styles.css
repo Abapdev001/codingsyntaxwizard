@@ -143,5 +143,7 @@
 .code-highlight .hljs-comment { color: var(--muted-foreground); }
 .console-empty { max-width: 440px; margin: auto; }
 @media (max-width: 1050px) { .studio-sidebar { width: 190px; } .studio-main { gap: 10px; padding: 10px; } }
+@media (max-height: 700px) and (min-width: 761px) { .studio-main { overflow-y: auto; } .studio-main > section { min-height: 440px; } }
+.is-user > div { background: var(--primary); color: var(--primary-foreground); }
 @media (max-width: 760px) { .studio-shell { height: auto; overflow: auto; } .studio-sidebar { display: none; } .studio-main { grid-template-columns: minmax(0,1fr); } .studio-main > section { min-height: 550px; } .early-access { line-height: 1.7; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }

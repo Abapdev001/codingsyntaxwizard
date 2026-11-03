@@ -32,7 +32,7 @@ export function safeMessage(error: unknown) {
   if (error instanceof StudioError) return error.message;
   const e = error as { message?: string; responseBody?: string };
   if (e.responseBody) { try { const body = JSON.parse(e.responseBody); return String(body.message ?? body.error?.message ?? 'AI service unavailable.'); } catch { /* unsafe response is not displayed */ } }
-  return e.message?.startsWith('AI service:') ? e.message : 'The AI request could not complete. Your input is still available.';
+  return e?.message?.startsWith('AI service:') ? e.message : 'The AI request could not complete. Your input is still available.';
 }
 export async function studioCall(request: Request, apiKey: string, language: string, mode: string, messages: ModelMessage[]) {
   const { supabaseAdmin } = await import('@/integrations/supabase/client.server');

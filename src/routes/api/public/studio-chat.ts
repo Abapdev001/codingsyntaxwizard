@@ -18,7 +18,7 @@ export const Route = createFileRoute('/api/public/studio-chat')({ server: { hand
     runSchema.parse({ language: body.language, mode: body.mode, input: text });
     const { data: thread, error } = await client.from('studio_threads').select('messages').eq('id', body.id).eq('user_id', user.id).single();
     if (error) throw new StudioError('Conversation is unavailable.', 404);
-    const stored = await validateUIMessages({ messages: thread.messages as unknown[] });
+    const stored = Array.isArray(thread.messages) && thread.messages.length ? await validateUIMessages({ messages: thread.messages as unknown[] }) : [];
     const messages: UIMessage[] = [...stored, last];
     if (JSON.stringify(messages).length > 350000) throw new StudioError('This conversation is full. Start a new workspace.');
     const save = await client.from('studio_threads').update({ messages: JSON.parse(JSON.stringify(messages)), language: body.language, title: text.slice(0, 64), updated_at: new Date().toISOString() }).eq('id', body.id).eq('user_id', user.id);
@@ -37,5 +37,5 @@ export const Route = createFileRoute('/api/public/studio-chat')({ server: { hand
     const failure = call.getUpstreamError(); if (failure) { void response.body?.cancel(); throw failure; }
     const { withLovableAiGatewayRunIdHeader } = await import('@/lib/studio/run-id.server.ts');
     return withLovableAiGatewayRunIdHeader(response, call.gateway, { 'Cache-Control': 'no-store' });
-  } catch (error) { return errorResponse(error); }
+  } catch (error) { console.error('[studio-chat]', error instanceof Error ? error.name + ': ' + error.message : 'Unknown failure'); return errorResponse(error); }
 } } } });
