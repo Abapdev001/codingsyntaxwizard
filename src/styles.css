@@ -88,7 +88,9 @@
 }
 
 @layer base {
-  * { border-color: var(--color-border); }
+  * {
+    border-color: var(--color-border);
+  }
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
@@ -96,8 +98,12 @@
   }
 }
 
-@utility glow-primary { box-shadow: var(--glow-primary); }
-@utility glow-neon { box-shadow: var(--glow-neon); }
+@utility glow-primary {
+  box-shadow: var(--glow-primary);
+}
+@utility glow-neon {
+  box-shadow: var(--glow-neon);
+}
 @utility bg-grid {
   background-image:
     linear-gradient(oklch(1 0 0 / 0.03) 1px, transparent 1px),
@@ -106,12 +112,24 @@
 }
 
 @keyframes scan {
-  0% { transform: translateY(-10%); opacity: 0; }
-  10% { opacity: 1; }
-  90% { opacity: 1; }
-  100% { transform: translateY(1100%); opacity: 0; }
+  0% {
+    transform: translateY(-10%);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(1100%);
+    opacity: 0;
+  }
 }
-@utility animate-scan { animation: scan 1.4s ease-in-out infinite; }
+@utility animate-scan {
+  animation: scan 1.4s ease-in-out infinite;
+}
 @utility scan-beam {
   background: linear-gradient(180deg, transparent, oklch(0.8 0.2 158 / 0.35), transparent);
   box-shadow: 0 0 30px oklch(0.8 0.2 158 / 0.6);
@@ -124,26 +142,111 @@
   box-shadow: 0 0 22px color-mix(in oklab, #00e5ff 12%, transparent);
 }
 
-@utility glow-cyan { box-shadow: var(--glow-cyan); }
+@utility glow-cyan {
+  box-shadow: var(--glow-cyan);
+}
 @utility bg-cosmic {
   background:
     radial-gradient(60% 50% at 15% 0%, color-mix(in oklab, #00e5ff 14%, transparent), transparent),
-    radial-gradient(50% 45% at 90% 100%, color-mix(in oklab, #ff007f 14%, transparent), transparent),
+    radial-gradient(
+      50% 45% at 90% 100%,
+      color-mix(in oklab, #ff007f 14%, transparent),
+      transparent
+    ),
     #080916;
 }
 
-.studio-shell { height: 100dvh; overflow: hidden; }
-.studio-main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-.studio-field { width: 100%; border: 1px solid var(--input); border-radius: 6px; background: var(--editor); padding: 10px 12px; outline: none; }
-.studio-field:focus { border-color: var(--cyan); }
-.code-highlight pre { margin: 0; padding: 18px 12px; min-height: 100%; background: var(--editor); color: var(--foreground); font: 12px/1.9 var(--font-mono); }
-.code-highlight .hljs-tag, .code-highlight .hljs-name, .code-highlight .hljs-keyword { color: var(--cyan); }
-.code-highlight .hljs-attr, .code-highlight .hljs-title { color: var(--neon); }
-.code-highlight .hljs-string, .code-highlight .hljs-number { color: var(--primary); }
-.code-highlight .hljs-comment { color: var(--muted-foreground); }
-.console-empty { max-width: 440px; margin: auto; }
-@media (max-width: 1050px) { .studio-sidebar { width: 190px; } .studio-main { gap: 10px; padding: 10px; } }
-@media (max-height: 700px) and (min-width: 761px) { .studio-main { overflow-y: auto; } .studio-main > section { min-height: 440px; } }
-.is-user > div { background: var(--primary); color: var(--primary-foreground); }
-@media (max-width: 760px) { .studio-shell { height: auto; overflow: auto; } .studio-sidebar { display: none; } .studio-main { grid-template-columns: minmax(0,1fr); } .studio-main > section { min-height: 550px; } .early-access { line-height: 1.7; } }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+.studio-shell {
+  height: 100dvh;
+  overflow: hidden;
+}
+.studio-main {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.studio-field {
+  width: 100%;
+  border: 1px solid var(--input);
+  border-radius: 6px;
+  background: var(--editor);
+  padding: 10px 12px;
+  outline: none;
+}
+.studio-field:focus {
+  border-color: var(--cyan);
+}
+.code-highlight pre {
+  margin: 0;
+  padding: 18px 12px;
+  min-height: 100%;
+  background: var(--editor);
+  color: var(--foreground);
+  font: 12px/1.9 var(--font-mono);
+}
+.code-highlight .hljs-tag,
+.code-highlight .hljs-name,
+.code-highlight .hljs-keyword {
+  color: var(--cyan);
+}
+.code-highlight .hljs-attr,
+.code-highlight .hljs-title {
+  color: var(--neon);
+}
+.code-highlight .hljs-string,
+.code-highlight .hljs-number {
+  color: var(--primary);
+}
+.code-highlight .hljs-comment {
+  color: var(--muted-foreground);
+}
+.console-empty {
+  max-width: 440px;
+  margin: auto;
+}
+@media (max-width: 1050px) {
+  .studio-sidebar {
+    width: 190px;
+  }
+  .studio-main {
+    gap: 10px;
+    padding: 10px;
+  }
+}
+@media (max-height: 700px) and (min-width: 761px) {
+  .studio-main {
+    overflow-y: auto;
+  }
+  .studio-main > section {
+    min-height: 440px;
+  }
+}
+.is-user > div {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+@media (max-width: 760px) {
+  .studio-shell {
+    height: auto;
+    overflow: auto;
+  }
+  .studio-sidebar {
+    display: none;
+  }
+  .studio-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .studio-main > section {
+    min-height: 550px;
+  }
+  .early-access {
+    line-height: 1.7;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
