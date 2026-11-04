@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { convertToModelMessages, validateUIMessages, type UIMessage } from "ai";
 import { z } from "zod";
-import { runSchema, assetSchema } from "@/lib/studio/schema";
+import { runSchema, readAsset } from "@/lib/studio/schema";
 
 export const Route = createFileRoute("/api/public/studio-chat")({
   server: {
@@ -80,8 +80,8 @@ export const Route = createFileRoute("/api/public/studio-chat")({
                   ?.parts.filter((p) => p.type === "text")
                   .map((p) => p.text)
                   .join("") ?? "";
-              const parsed = assetSchema.safeParse(JSON.parse(outputText || "{}"));
-              if (!parsed.success)
+              const parsed = readAsset(outputText);
+              if (!parsed)
                 throw new Error(
                   "AI returned an invalid asset; your original message remains saved.",
                 );
@@ -89,7 +89,7 @@ export const Route = createFileRoute("/api/public/studio-chat")({
                 .from("studio_threads")
                 .update({
                   messages: JSON.parse(JSON.stringify(completed)),
-                  asset: JSON.parse(JSON.stringify(parsed.data)),
+                  asset: JSON.parse(JSON.stringify(parsed)),
                   updated_at: new Date().toISOString(),
                 })
                 .eq("id", body.id)
