@@ -22,6 +22,7 @@ import {
   PanelLeftOpen,
   MessageSquare,
   Code2,
+  Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -58,6 +59,7 @@ import {
   listThreads,
   newThread,
   clearThread,
+  deleteThread,
   accountAccess,
   issueBridgeToken,
   revokeBridgeTokens,
@@ -102,6 +104,8 @@ export function Studio({
   const [mode, setMode] = useState<"fix" | "modernize">("fix");
   const [threads, setThreads] = useState<Thread[]>([]);
   const [sidebar, setSidebar] = useState(true);
+  const [deleteTarget, setDeleteTarget] = useState<Thread | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const [signup, setSignup] = useState(false);
   const [settings, setSettings] = useState(false);
   const [help, setHelp] = useState(false);
@@ -132,6 +136,7 @@ export function Studio({
   const list = useServerFn(listThreads);
   const create = useServerFn(newThread);
   const clear = useServerFn(clearThread);
+  const remove = useServerFn(deleteThread);
   const accessFn = useServerFn(accountAccess);
   const issue = useServerFn(issueBridgeToken);
   const revoke = useServerFn(revokeBridgeTokens);
@@ -263,6 +268,31 @@ export function Studio({
     }
     textarea.current?.focus();
   }
+  async function confirmDelete() {
+    if (!deleteTarget || deleting) return;
+    setDeleting(true);
+    try {
+      const deleted = await remove({ data: { id: deleteTarget.id } });
+      const remaining = threads.filter((t) => t.id !== deleted.id);
+      setThreads(remaining);
+      queryClient.removeQueries({ queryKey: ["studio-thread", deleted.id] });
+      setDeleteTarget(null);
+      if (deleted.id === threadId) {
+        stop();
+        setMessages([]);
+        setLocalAsset(null);
+        setInput("");
+        const next = remaining[0];
+        if (next) await navigate({ to: "/studio/$threadId", params: { threadId: next.id }, replace: true });
+        else await navigate({ to: "/dashboard", replace: true });
+      }
+      toast.success("Conversation deleted");
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setDeleting(false);
+    }
+  }
   return (
     <div className="studio-shell flex min-h-screen flex-col bg-background">
       <header className="glass z-10 flex flex-wrap items-center justify-between gap-3 border-x-0 border-t-0 px-5 py-3">
@@ -364,17 +394,21 @@ export function Studio({
             <p className="mb-2 px-2 font-mono text-[10px] text-gutter">CONVERSATIONS</p>
             <div className="min-h-0 flex-1 overflow-y-auto">
               {threads.map((t) => (
+                <div key={t.id} className="mb-1 flex min-w-0 items-center gap-1">
                 <Button
-                  key={t.id}
                   asChild
                   variant="ghost"
-                  className={`mb-1 w-full justify-start overflow-hidden ${t.id === threadId ? "bg-cyan/10 text-cyan" : "text-muted-foreground"}`}
+                  className={`min-w-0 flex-1 justify-start overflow-hidden ${t.id === threadId ? "bg-cyan/10 text-cyan" : "text-muted-foreground"}`}
                 >
                   <Link to="/studio/$threadId" params={{ threadId: t.id }}>
                     <MessageSquare />
                     <span className="truncate">{t.title}</span>
                   </Link>
                 </Button>
+                <Button variant="ghost" size="icon-sm" className="shrink-0 text-muted-foreground hover:text-destructive" aria-label={`Delete conversation: ${t.title}`} title="Delete conversation" disabled={busy || deleting} onClick={() => setDeleteTarget(t)}>
+                  <Trash2 />
+                </Button>
+                </div>
               ))}
               <p className="mb-2 mt-6 px-2 font-mono text-[10px] text-gutter">
                 SECURE CLOUD DIRECTORIES
@@ -437,6 +471,11 @@ export function Studio({
                 <span className="size-2 rounded-full bg-primary" />
                 Conversational Console
               </h2>
+              {user && threadId && (
+                <Button variant="ghost" size="icon-sm" aria-label="Delete current conversation" title="Delete current conversation" className="text-muted-foreground hover:text-destructive" disabled={busy || deleting} onClick={() => setDeleteTarget(threads.find((t) => t.id === threadId) ?? { id: threadId, title: "Current conversation", language })}>
+                  <Trash2 />
+                </Button>
+              )}
               <Button size="sm" variant="ghost" className="text-neon" onClick={() => void reset()}>
                 <Eraser />
                 Clear Workspace
@@ -642,6 +681,18 @@ export function Studio({
             </DialogDescription>
           </DialogHeader>
           <AuthForm />
+        </DialogContent>
+      </Dialog>
+      <Dialog open={!!deleteTarget} onOpenChange={(open) => { if (!open && !deleting) setDeleteTarget(null); }}>
+        <DialogContent className="glass max-w-md">
+          <DialogHeader>
+            <DialogTitle>Delete conversation?</DialogTitle>
+            <DialogDescription className="break-words">“{deleteTarget?.title}” and its generated output will be permanently removed from your cloud history. Saved snippets are kept.</DialogDescription>
+          </DialogHeader>
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" disabled={deleting} onClick={() => setDeleteTarget(null)}>Cancel</Button>
+            <Button variant="destructive" disabled={deleting} onClick={() => void confirmDelete()}><Trash2 />{deleting ? "Deleting…" : "Delete conversation"}</Button>
+          </div>
         </DialogContent>
       </Dialog>
       <Dialog

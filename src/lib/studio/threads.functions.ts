@@ -64,6 +64,20 @@ export const accountAccess = createServerFn({ method: "GET" })
     const { getAccess } = await import("./service.server");
     return getAccess(context.supabase, data.user);
   });
+export const deleteThread = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ id: z.string().uuid() }))
+  .handler(async ({ data, context }) => {
+    const { data: deleted, error } = await context.supabase
+      .from("studio_threads")
+      .delete()
+      .eq("id", data.id)
+      .eq("user_id", context.userId)
+      .select("id")
+      .maybeSingle();
+    if (error || !deleted) throw new Error("Conversation could not be deleted.");
+    return { id: deleted.id };
+  });
 export const issueBridgeToken = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {

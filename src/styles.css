@@ -161,7 +161,7 @@
   overflow: hidden;
 }
 .studio-main {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
 }
 .studio-field {
   width: 100%;
