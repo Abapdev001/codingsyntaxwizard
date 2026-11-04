@@ -78,6 +78,9 @@ export const Route = createFileRoute("/api/public/studio-preview")({
             },
             onError: safeMessage,
           });
+          await call.gateway.waitForRunId();
+          const failure = call.getUpstreamError();
+          if (failure) throw failure;
           return createUIMessageStreamResponse({
             stream,
             headers: { "Cache-Control": "no-store" },

@@ -215,6 +215,20 @@ export function Studio({
     }
   }
   const lastInput = useRef("");
+  async function importFile(f: File) {
+    if (f.size > 100000) {
+      toast.error("Use a code file under 100 KB.");
+      return;
+    }
+    const text = await f.text();
+    if (text.length > 24000) {
+      toast.error("Keep each input under 24,000 characters.");
+      return;
+    }
+    setInput(text);
+    if (/\.html?$/i.test(f.name)) setLanguage("HTML");
+    textarea.current?.focus();
+  }
   async function submit(value: string, operation = mode) {
     if (busy || !value.trim()) return;
     if (publicMode && !previewReady) {
@@ -500,7 +514,20 @@ export function Studio({
               <ConversationScrollButton />
             </Conversation>
             <div className="border-t border-border bg-editor/40 p-3">
-              <PromptInput onSubmit={({ text }) => submit(text)}>
+              <PromptInput
+                onSubmit={({ text }) => submit(text)}
+                onDragOver={(e) => {
+                  if (e.dataTransfer.types.includes("Files")) e.preventDefault();
+                }}
+                onDrop={(e) => {
+                  const f = e.dataTransfer.files[0];
+                  if (f) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    void importFile(f);
+                  }
+                }}
+              >
                 <PromptInputTextarea
                   ref={textarea}
                   aria-label="Console input"
@@ -540,10 +567,7 @@ export function Studio({
                 accept=".txt,.html,.htm,.js,.ts,.py,.sql,.java,.cpp,.abap"
                 onChange={async (e) => {
                   const f = e.target.files?.[0];
-                  if (f && f.size <= 100000) {
-                    setInput((await f.text()).slice(0, 24000));
-                    if (/\.html?$/i.test(f.name)) setLanguage("HTML");
-                  } else toast.error("Use a code file under 100 KB.");
+                  if (f) await importFile(f);
                 }}
               />
               <div className="mt-3 flex flex-wrap gap-2">
