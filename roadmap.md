@@ -1,4 +1,12 @@
-# Enterprise studio finalization
+# Launch audit — no publishing or existing-data deletion
+- [ ] Diagnose email delivery, password sign-in, OAuth callbacks and session handling
+- [ ] Verify owner-scoped project create/save/edit/retrieve and session persistence; deletion requires explicit approval
+- [ ] Exercise all developer and SAP AI workflows, modernization and follow-up handling
+- [ ] Audit live RLS, grants, private endpoints and secret boundaries
+- [ ] Repair and test VSDX graph fidelity, XML, package relationships and glue
+- [ ] Verify navigation, controls and desktop/mobile layouts
+- [ ] Repair public metadata and private indexing; review Netlify configuration without deployment changes
+- [ ] Deliver evidence-based report with configuration actions and blockers
 - [ ] Revalidate and repair native VSDX nodes/connectors with interoperability regression tests
 - [ ] Add confirmed, owner-scoped chat deletion and verify cloud removal
 - [ ] Recheck hosted email authentication and sign-in behavior
