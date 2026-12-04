@@ -24,6 +24,7 @@ export type Database = {
           trial_end_date: string
           trial_expires_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -55,6 +56,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           folder_name?: string
@@ -84,6 +86,7 @@ export type Database = {
           reason: string
           status: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id: string
@@ -106,6 +109,7 @@ export type Database = {
           token_hash: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -127,6 +131,7 @@ export type Database = {
           created_at: string
           visitor_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           visitor_id: string
@@ -143,17 +148,18 @@ export type Database = {
           created_at: string
           id: string
           language: string
-          messages: Json
+          messages: NonNullable<Json>
           title: string
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           asset?: Json | null
           created_at?: string
           id?: string
           language?: string
-          messages?: Json
+          messages?: NonNullable<Json>
           title?: string
           updated_at?: string
           user_id: string
@@ -163,7 +169,7 @@ export type Database = {
           created_at?: string
           id?: string
           language?: string
-          messages?: Json
+          messages?: NonNullable<Json>
           title?: string
           updated_at?: string
           user_id?: string
@@ -178,6 +184,7 @@ export type Database = {
           message: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
