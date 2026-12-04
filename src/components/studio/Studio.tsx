@@ -471,15 +471,52 @@ export function Studio({
                 <span className="size-2 rounded-full bg-primary" />
                 Conversational Console
               </h2>
-              {user && threadId && (
-                <Button variant="ghost" size="icon-sm" aria-label="Delete current conversation" title="Delete current conversation" className="text-muted-foreground hover:text-destructive" disabled={busy || deleting} onClick={() => setDeleteTarget(threads.find((t) => t.id === threadId) ?? { id: threadId, title: "Current conversation", language })}>
-                  <Trash2 />
+              <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  aria-label="Clear Editor"
+                  title="Clear Editor"
+                  className="min-h-10 flex-1 justify-center whitespace-nowrap sm:flex-none"
+                  onClick={() => {
+                    setInput("");
+                    textarea.current?.focus();
+                  }}
+                >
+                  <Eraser />
+                  Clear Editor
                 </Button>
-              )}
-              <Button size="sm" variant="ghost" className="text-neon" onClick={() => void reset()}>
-                <Eraser />
-                Clear Workspace
-              </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="min-h-10 flex-1 justify-center whitespace-nowrap text-neon sm:flex-none"
+                  onClick={() => void reset()}
+                >
+                  <Eraser />
+                  Clear Workspace
+                </Button>
+                {user && threadId && (
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label="Delete current conversation"
+                    title="Delete current conversation"
+                    className="shrink-0 text-muted-foreground hover:text-destructive"
+                    disabled={busy || deleting}
+                    onClick={() =>
+                      setDeleteTarget(
+                        threads.find((t) => t.id === threadId) ?? {
+                          id: threadId,
+                          title: "Current conversation",
+                          language,
+                        },
+                      )
+                    }
+                  >
+                    <Trash2 />
+                  </Button>
+                )}
+              </div>
             </header>
             <Conversation className="min-h-28">
               <ConversationContent className="gap-4 p-4">

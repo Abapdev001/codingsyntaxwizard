@@ -11,6 +11,7 @@
 - [ ] Add confirmed, owner-scoped chat deletion and verify cloud removal
 - [ ] Recheck hosted email authentication and sign-in behavior
 - [ ] Narrow the conversational prompt panel and check desktop/mobile layouts
+- [x] Add a separate Clear Editor action and verify the workspace controls at phone widths
 - [x] Fullscreen unified console, cloud threads and follow-up generation — real follow-up and two-thread reload isolation verified
 - [x] Public one-run preview and immediate signup modal — live HTML call, withheld output and second-run 403 verified; allowance is per cookie, not identity
 - [x] Server-enforced 14-day trial and both lifetime accounts — concrete tests pass; founder signed-in lifetime verified, Jamiu account covered by unit test
